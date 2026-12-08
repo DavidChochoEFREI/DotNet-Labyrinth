@@ -224,8 +224,8 @@ public class LabyrinthCrawlerTest
 
         Assert.That(test.X, Is.EqualTo(2));
         Assert.That(test.Y, Is.EqualTo(1));
-        Assert.That(inventory.HasItem, Is.True);
-        Assert.That(inventory.ItemType, Is.EqualTo(typeof(Key)));
+        Assert.That(inventory.HasItems, Is.True);
+        Assert.That(inventory.ItemTypes.First(), Is.EqualTo(typeof(Key)));
     }
 
     [Test]
@@ -252,7 +252,7 @@ public class LabyrinthCrawlerTest
         Assert.That(opened, Is.False);
         Assert.That(door.IsLocked, Is.True);
         Assert.That(test.FacingTile.IsTraversable, Is.False);
-        Assert.That(inventory.HasItem, Is.True);
+        Assert.That(inventory.HasItems, Is.True);
         Assert.That(() => test.Walk(), Throws.InvalidOperationException);
     }
 

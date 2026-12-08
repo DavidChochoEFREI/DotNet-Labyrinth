@@ -20,14 +20,14 @@ namespace Labyrinth.Tiles
         /// <summary>
         /// True if the door is locked, false if unlocked and opened.
         /// </summary>
-        public bool IsLocked => !LocalInventory.HasItem; // A key in the door
+        public bool IsLocked => !LocalInventory.HasItems; // A key in the door
 
         /// <summary>
         /// Opens the door with the provided key.
         /// </summary>
         /// <param name="keySource">Inventory containing the key to open the door.</param>
         /// <returns>True if the key opens the door, false otherwise.</returns>
-        /// <remarks>The key is removed from the inventory only if it opens the door.</remarks>
+        /// <remarks>The first item of the inventory is tried and removed only if it opens the door.</remarks>
         /// <exception cref="InvalidOperationException">The door is already opened (check with <see cref="IsOpened"/>).</exception>"
         public bool Open(Inventory keySource)
         {
@@ -36,7 +36,7 @@ namespace Labyrinth.Tiles
                 throw new InvalidOperationException("Door is already unlocked.");
             }
             LocalInventory.MoveItemFrom(keySource);
-            if (LocalInventory.Item != _key)
+            if (LocalInventory.Items.First() != _key)
             {
                 keySource.MoveItemFrom(LocalInventory);
             }
