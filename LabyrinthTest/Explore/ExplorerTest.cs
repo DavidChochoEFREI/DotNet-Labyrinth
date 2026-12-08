@@ -22,6 +22,25 @@ public class ExplorerTest
     private static ICrawler NewCrawler(string map) =>
         new Labyrinth.Labyrinth(new AsciiParser(map)).NewCrawler();
 
+    private List<(int, int, Direction)> _positions;
+    private List<(int, int, Direction)> _directions;
+
+    private Explorer NewExplorer(ICrawler crawler, params int[] moves)
+    {
+        var explorer = new Explorer(crawler, new SequenceRandom(moves));
+
+        explorer.PositionChanged += (_, e) => _positions.Add((e.X, e.Y, e.Direction));
+        explorer.DirectionChanged += (_, e) => _directions.Add((e.X, e.Y, e.Direction));
+        return explorer;
+    }
+
+    [SetUp]
+    public void SetUp()
+    {
+        _positions = [];
+        _directions = [];
+    }
+
     [Test]
     public void GetOutFacingOutsideDoesNotMove()
     {
@@ -30,14 +49,13 @@ public class ExplorerTest
             |  |
             +--+
             """);
-        var test = new Explorer(crawler, new SequenceRandom(Walk));
+        var test = NewExplorer(crawler, Walk);
 
         using var all = Assert.EnterMultipleScope();
 
         Assert.That(test.GetOut(10), Is.True);
-        Assert.That(crawler.X, Is.EqualTo(2));
-        Assert.That(crawler.Y, Is.EqualTo(0));
-        Assert.That(crawler.Direction, Is.EqualTo(Direction.North));
+        Assert.That(_positions, Is.Empty);
+        Assert.That(_directions, Is.Empty);
     }
 
     [Test]
@@ -48,14 +66,16 @@ public class ExplorerTest
             | x |
             +- -+
             """);
-        var test = new Explorer(crawler, new SequenceRandom(TurnRight, TurnRight, Walk, TurnLeft));
+        var test = NewExplorer(crawler, TurnRight, TurnRight, Walk, TurnLeft);
 
         using var all = Assert.EnterMultipleScope();
 
         Assert.That(test.GetOut(10), Is.True);
-        Assert.That(crawler.X, Is.EqualTo(2));
-        Assert.That(crawler.Y, Is.EqualTo(2));
-        Assert.That(crawler.Direction, Is.EqualTo(Direction.South));
+        Assert.That(_directions, Is.EqualTo(new[] {
+            (2, 1, Direction.East),
+            (2, 1, Direction.South)
+        }));
+        Assert.That(_positions, Is.EqualTo(new[] { (2, 2, Direction.South) }));
     }
 
     [Test]
@@ -66,14 +86,17 @@ public class ExplorerTest
             | x |
             +- -+
             """);
-        var test = new Explorer(crawler, new SequenceRandom(TurnLeft));
+        var test = NewExplorer(crawler, TurnLeft);
 
         using var all = Assert.EnterMultipleScope();
 
         Assert.That(test.GetOut(3), Is.False);
-        Assert.That(crawler.X, Is.EqualTo(2));
-        Assert.That(crawler.Y, Is.EqualTo(1));
-        Assert.That(crawler.Direction, Is.EqualTo(Direction.East));
+        Assert.That(_directions, Is.EqualTo(new[] {
+            (2, 1, Direction.West),
+            (2, 1, Direction.South),
+            (2, 1, Direction.East)
+        }));
+        Assert.That(_positions, Is.Empty);
     }
 
     [Test]
@@ -84,12 +107,12 @@ public class ExplorerTest
             | x |
             +- -+
             """);
-        var test = new Explorer(crawler, new SequenceRandom(Walk));
+        var test = NewExplorer(crawler, Walk);
 
         using var all = Assert.EnterMultipleScope();
 
         Assert.That(test.GetOut(5), Is.False);
-        Assert.That(crawler.X, Is.EqualTo(2));
-        Assert.That(crawler.Y, Is.EqualTo(1));
+        Assert.That(_positions, Is.Empty);
+        Assert.That(_directions, Is.Empty);
     }
 }

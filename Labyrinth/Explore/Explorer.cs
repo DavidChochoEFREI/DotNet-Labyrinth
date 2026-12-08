@@ -13,6 +13,16 @@ namespace Labyrinth.Explore
         private enum Move { Walk, TurnLeft, TurnRight }
 
         /// <summary>
+        /// Raised after the crawler walked to a new position.
+        /// </summary>
+        public event EventHandler<CrawlingEventArgs>? PositionChanged;
+
+        /// <summary>
+        /// Raised after the crawler turned.
+        /// </summary>
+        public event EventHandler<CrawlingEventArgs>? DirectionChanged;
+
+        /// <summary>
         /// Moves randomly until an outside tile is faced or <paramref name="n"/> moves are done.
         /// </summary>
         /// <param name="n">Maximum number of moves (walks and turns).</param>
@@ -25,17 +35,23 @@ namespace Labyrinth.Explore
                 {
                     case Move.Walk when crawler.FacingTile.IsTraversable:
                         crawler.Walk();
+                        PositionChanged?.Invoke(this, NewCrawlingEventArgs());
                         break;
                     case Move.TurnLeft:
                         crawler.Direction.TurnLeft();
+                        DirectionChanged?.Invoke(this, NewCrawlingEventArgs());
                         break;
                     case Move.TurnRight:
                         crawler.Direction.TurnRight();
+                        DirectionChanged?.Invoke(this, NewCrawlingEventArgs());
                         break;
                 }
             }
             return crawler.FacingTile is Outside;
         }
+
+        private CrawlingEventArgs NewCrawlingEventArgs() =>
+            new(crawler.X, crawler.Y, (Direction)crawler.Direction.Clone());
 
         private readonly Random _random = random ?? Random.Shared;
     }
