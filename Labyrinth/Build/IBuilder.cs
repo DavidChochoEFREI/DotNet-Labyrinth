@@ -7,6 +7,11 @@ namespace Labyrinth.Build
     {
         static readonly (int, int) InvalidPosition = (-1, -1);
 
-        Tile[,] Build(out (int, int) startPosition);
+        /// <summary>
+        /// Raised each time a starting position is found while building.
+        /// </summary>
+        event EventHandler<StartEventArgs>? StartPositionFound;
+
+        Tile[,] Build();
     }
 }
