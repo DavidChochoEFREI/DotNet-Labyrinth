@@ -15,19 +15,11 @@ public class StandardCrawler : ICrawler
         {
             var newX = X + Direction.DeltaX;
             var newY = Y + Direction.DeltaY;
-            try
-            {
-                return _tiles[newX, newY];
-            }
-            catch (IndexOutOfRangeException)
-            {
-                return Outside.Singleton;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                throw;
-            }
+
+            return newX >= 0 && newX < _tiles.GetLength(0) &&
+                   newY >= 0 && newY < _tiles.GetLength(1)
+                ? _tiles[newX, newY]
+                : Outside.Singleton;
         }
     }
 
