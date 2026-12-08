@@ -231,7 +231,29 @@ public class LabyrinthCrawlerTest
     [Test]
     public void WalkUseAWrongKeyToOpenADoor()
     {
-        Assert.That(false);
+        var laby = new Labyrinth.Labyrinth(new AsciiParser("""
+                +-----+
+                |kx/ k|
+                +/----+
+                """));
+        var test = laby.NewCrawler();
+
+        test.Direction.TurnLeft();
+
+        var inventory = test.Walk();
+
+        test.Direction.TurnLeft();
+
+        var door = (Door)test.FacingTile;
+        var opened = door.Open(inventory);
+
+        using var all = Assert.EnterMultipleScope();
+
+        Assert.That(opened, Is.False);
+        Assert.That(door.IsLocked, Is.True);
+        Assert.That(test.FacingTile.IsTraversable, Is.False);
+        Assert.That(inventory.HasItem, Is.True);
+        Assert.That(() => test.Walk(), Throws.InvalidOperationException);
     }
 
     [Test]
