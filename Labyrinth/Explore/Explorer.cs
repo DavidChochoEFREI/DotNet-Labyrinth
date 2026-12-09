@@ -1,4 +1,5 @@
 using Labyrinth.Crawl;
+using Labyrinth.Items;
 using Labyrinth.Tiles;
 
 namespace Labyrinth.Explore
@@ -6,6 +7,9 @@ namespace Labyrinth.Explore
     /// <summary>
     /// Explore a labyrinth with a crawler, trying to get out of it.
     /// </summary>
+    /// <remarks>
+    /// Items of the traversed tiles are collected and keys are tried on the locked doors.
+    /// </remarks>
     /// <param name="crawler">Crawler used to move in the labyrinth.</param>
     /// <param name="random">Random generator for moves (shared one if null).</param>
     public class Explorer(ICrawler crawler, Random? random = null)
@@ -33,8 +37,8 @@ namespace Labyrinth.Explore
             {
                 switch ((Move)_random.Next(3))
                 {
-                    case Move.Walk when crawler.FacingTile.IsTraversable:
-                        crawler.Walk();
+                    case Move.Walk when crawler.FacingTile.IsTraversable || TryOpen(crawler.FacingTile):
+                        WalkAndCollect();
                         PositionChanged?.Invoke(this, NewCrawlingEventArgs());
                         break;
                     case Move.TurnLeft:
@@ -50,9 +54,46 @@ namespace Labyrinth.Explore
             return crawler.FacingTile is Outside;
         }
 
+        /// <summary>
+        /// Gets the items collected so far.
+        /// </summary>
+        public IEnumerable<ICollectable> Bag => _bag.Items;
+
+        /// <summary>
+        /// Tries the collected keys one after the other on a locked door until it opens.
+        /// </summary>
+        /// <param name="tile">Tile to open (only a locked door can be opened).</param>
+        /// <returns>True if the tile is a door that has been opened, false otherwise.</returns>
+        private bool TryOpen(Tile tile)
+        {
+            if (tile is not Door { IsLocked: true } door)
+            {
+                return false;
+            }
+            // A wrong key goes back at the end of the bag, so each try uses the next one
+            for (int tries = _bag.Items.Count(); tries > 0 && door.IsLocked; tries--)
+            {
+                door.Open(_bag);
+            }
+            return door.IsOpened;
+        }
+
+        private void WalkAndCollect()
+        {
+            var isDoor = crawler.FacingTile is Door;
+            var inventory = crawler.Walk();
+
+            // The key left in an opened door is not collected (it would lock the door again)
+            while (!isDoor && inventory.HasItems)
+            {
+                _bag.MoveItemFrom(inventory);
+            }
+        }
+
         private CrawlingEventArgs NewCrawlingEventArgs() =>
             new(crawler.X, crawler.Y, (Direction)crawler.Direction.Clone());
 
         private readonly Random _random = random ?? Random.Shared;
+        private readonly MyInventory _bag = new();
     }
 }

@@ -30,13 +30,6 @@
             _items.Add(moved);
         }
 
-        /// <summary>
-        /// Swaps the contents of this inventory with another one.
-        /// </summary>
-        /// <param name="other">The inventory to swap items with.</param>
-        public void SwapItems(Inventory other) =>
-            (_items, other._items) = (other._items, _items);
-
         protected List<ICollectable> _items = item is null ? [] : [item];
     }
 }
